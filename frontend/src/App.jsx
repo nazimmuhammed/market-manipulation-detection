@@ -128,7 +128,7 @@ function TraderNetworkGraph({ network, onNodeClick, activeTrader }) {
           <g key={n} onClick={() => onNodeClick(n)} className="network-node" style={{ cursor: 'pointer' }}>
             <circle
               cx={p.x} cy={p.y} r={isActive ? 14 : 10}
-              fill={isActive ? '#aa3bff' : '#0d1220'}
+              fill={isActive ? '#aa3bff' : '#285060'}
               stroke="#00ff9d"
               strokeWidth={2}
             />
@@ -202,8 +202,8 @@ function App() {
   useEffect(() => {
     if (!chartContainerRef.current) return
     const chart = createChart(chartContainerRef.current, {
-      layout: { background: { type: ColorType.Solid, color: '#070b14' }, textColor: '#8fa3bf' },
-      grid: { vertLines: { color: '#0f1826' }, horzLines: { color: '#0f1826' } },
+      layout: { background: { type: ColorType.Solid, color: '#1f3a46' }, textColor: '#ffffff' },
+      grid: { vertLines: { color: '#2a4b58' }, horzLines: { color: '#2a4b58' } },
       width: chartContainerRef.current.clientWidth,
       height: 500,
       timeScale: { timeVisible: true, secondsVisible: false },
@@ -810,12 +810,12 @@ function App() {
               <div className="panels" style={{ marginTop: 16 }}>
                 {Object.entries(modelStats.byType).map(([type, stats]) => (
                   <div className="panel" key={type}>
-                    <h3>{type} <span style={{ color: '#6b7a94', fontWeight: 400, fontSize: 12 }}>({stats.count} alerts)</span></h3>
+                    <h3>{type} <span style={{ color: '#ffffff', fontWeight: 400, fontSize: 12 }}>({stats.count} alerts)</span></h3>
                     <ModelBar label="Temporal (IF)" value={stats.temporal} />
                     <ModelBar label="Sentiment" value={stats.sentiment} />
                     <ModelBar label="Network (GNN)" value={stats.network} />
                     <ModelBar label="LSTM" value={stats.lstm} />
-                    <p style={{ marginTop: 10, fontSize: 12, color: '#a8b5cc' }}>
+                    <p style={{ marginTop: 10, fontSize: 12, color: '#ffffff' }}>
                       Avg composite score: <b style={{ color: '#e8edf5' }}>{stats.avgComposite.toFixed(1)}/100</b>
                     </p>
                   </div>
@@ -889,7 +889,7 @@ function App() {
                   <h3>{ticker}</h3>
                   {headlines.length === 0 && <p className="empty">No recent headlines found.</p>}
                   {headlines.map((h, i) => (
-                    <p key={i} style={{ fontSize: 13, color: '#a8b5cc', margin: '8px 0' }}>• {h}</p>
+                    <p key={i} style={{ fontSize: 13, color: '#ffffff', margin: '8px 0' }}>• {h}</p>
                   ))}
                 </div>
               ))}
@@ -932,7 +932,7 @@ function App() {
           {!tabLoading && plugins && plugins.loaded.map(p => (
             <div className="network-row" key={p.name}>
               <span><b style={{ color: '#e8edf5' }}>{p.name}</b></span>
-              <span style={{ fontSize: 12, color: '#a8b5cc', flex: 1 }}>{p.description}</span>
+              <span style={{ fontSize: 12, color: '#ffffff', flex: 1 }}>{p.description}</span>
             </div>
           ))}
           {!tabLoading && plugins && Object.keys(plugins.latest_scores || {}).length > 0 && (
@@ -949,7 +949,7 @@ function App() {
             </>
           )}
           <h3 style={{ marginTop: 20 }}>Add your own (starter template)</h3>
-          <pre style={{ background: '#0a0e1a', border: '1px solid #1f2a3d', borderRadius: 8, padding: 14, fontSize: 12, color: '#a8b5cc', overflowX: 'auto' }}>
+          <pre style={{ background: '#234450', border: '1px solid #3a6b7e', borderRadius: 8, padding: 14, fontSize: 12, color: '#ffffff', overflowX: 'auto' }}>
 {`# save as backend/app/ml/plugins/my_detector.py
 from app.ml.plugins.base import Detector
 
@@ -979,7 +979,7 @@ class MyDetector(Detector):
             <div className="network-row" key={a.audit_id}>
               <span><b style={{ color: '#e8edf5' }}>{a.action}</b> {a.alert_id ? `(alert #${a.alert_id})` : ''}</span>
               <span>{a.actor}</span>
-              <span style={{ fontSize: 12, color: '#a8b5cc' }}>{a.action_timestamp}</span>
+              <span style={{ fontSize: 12, color: '#ffffff' }}>{a.action_timestamp}</span>
             </div>
           ))}
           <button className="ff-btn" style={{ marginTop: 16 }} onClick={loadAuditLog}>🔄 Refresh</button>
@@ -1007,7 +1007,7 @@ class MyDetector(Detector):
                   <h3>Model Weights</h3>
                   {Object.entries(weightsConfig.weights).map(([k, v]) => (
                     <div key={k} style={{ marginBottom: 10 }}>
-                      <label style={{ fontSize: 12, color: '#a8b5cc' }}>{k} — {v}</label>
+                      <label style={{ fontSize: 12, color: '#ffffff' }}>{k} — {v}</label>
                       <input
                         type="range" min="0" max="0.6" step="0.01" value={v}
                         onChange={e => setWeightsConfig({ ...weightsConfig, weights: { ...weightsConfig.weights, [k]: parseFloat(e.target.value) } })}
@@ -1020,7 +1020,7 @@ class MyDetector(Detector):
                   <h3>Risk Thresholds</h3>
                   {Object.entries(weightsConfig.risk_thresholds).map(([k, v]) => (
                     <div key={k} style={{ marginBottom: 10 }}>
-                      <label style={{ fontSize: 12, color: '#a8b5cc' }}>{k} ≥ {v}</label>
+                      <label style={{ fontSize: 12, color: '#ffffff' }}>{k} ≥ {v}</label>
                       <input
                         type="range" min="0" max="100" step="1" value={v}
                         onChange={e => setWeightsConfig({ ...weightsConfig, risk_thresholds: { ...weightsConfig.risk_thresholds, [k]: parseFloat(e.target.value) } })}
