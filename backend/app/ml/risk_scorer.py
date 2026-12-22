@@ -7,6 +7,7 @@ from app.ml.vwap_detector import vwap_deviation_score
 from app.ml.volume_zscore import volume_zscore_score
 from app.db import neo4j_client, postgres
 from app.notifications import notify_authorized_person
+from app.db import redis_client
 
 # Mutable at runtime via /api/settings/weights (admin threshold-tuning panel).
 # Kept as a plain module-level dict (not a constant) on purpose.
@@ -39,13 +40,17 @@ def classify_risk(score):
     return "LOW"
 
 def get_cached_sentiment(ticker):
+    """News headlines + FinBERT score, cached in Redis (falls back to memory)."""
     _sentiment_counter[ticker] += 1
-    if ticker not in _sentiment_cache or _sentiment_counter[ticker] % 5 == 0:
+    cached = redis_client.cache_get(f"sentiment:{ticker}")
+    if cached is None or _sentiment_counter[ticker] % 5 == 0:
         from app.ingestion.news import fetch_real_headlines
         headlines = fetch_real_headlines(ticker) or [f"Reports around {ticker} suggest unusual trading activity"]
+        cached = score_ticker_sentiment(ticker, headlines=headlines)
         _headline_cache[ticker] = headlines
-        _sentiment_cache[ticker] = score_ticker_sentiment(ticker, headlines=headlines)
-    return _sentiment_cache[ticker]
+        redis_client.cache_set(f"headlines:{ticker}", headlines, 60)
+        redis_client.cache_set(f"sentiment:{ticker}", cached, 60)
+    return cached
 
 
 def get_gnn_score(trader_ids):
@@ -176,3 +181,17 @@ def score_tick(conn, tick, tick_history_for_ticker):
 
 def get_alert_headlines(alert_id):
     return _alert_headlines.get(alert_id, [])
+class RiskScorer:
+    """Combines the outputs of all detectors into one weighted composite risk score."""
+
+    def score_tick(self, conn, tick, tick_history_for_ticker):
+        return score_tick(conn, tick, tick_history_for_ticker)
+
+    def classify_risk(self, score):
+        return classify_risk(score)
+
+    def flag_traders(self, conn, trader_ids, alert_timestamp):
+        return flag_traders(conn, trader_ids, alert_timestamp)
+
+
+risk_scorer = RiskScorer()

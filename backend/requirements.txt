@@ -15,3 +15,4 @@ websockets
 torch-geometric
 requests
 python-dotenv
+openpyxl

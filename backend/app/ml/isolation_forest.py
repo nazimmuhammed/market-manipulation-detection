@@ -43,3 +43,5 @@ class RollingIsoForest:
         return np.array(rows)
 
 iso_scorer = RollingIsoForest()
+# Name used in the component design / class diagram
+IsolationForestScorer = RollingIsoForest

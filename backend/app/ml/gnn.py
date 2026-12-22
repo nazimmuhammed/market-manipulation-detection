@@ -105,3 +105,19 @@ def gnn_network_score(model, data, id_to_idx, relevant_trader_ids):
                 sims.append(sim_score)
         avg_sim = sum(sims) / len(sims) if sims else 0.0
     return round(min(100.0, avg_sim * 100), 2)
+class GNNDetector:
+    """Analyzes trader relationships and scores how tightly connected a group of traders is."""
+    REBUILD_EVERY = 10
+
+    def __init__(self):
+        self.model = None
+        self.data = None
+        self.id_to_idx = None
+        self.counter = 0
+
+    def score(self, trader_ids, edges_loader):
+        self.counter += 1
+        if self.model is None or self.counter % self.REBUILD_EVERY == 0:
+            edges = edges_loader()
+            self.model, self.data, self.id_to_idx = load_or_train_gnn(edges)
+        return gnn_network_score(self.model, self.data, self.id_to_idx, trader_ids)

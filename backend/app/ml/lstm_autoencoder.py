@@ -105,3 +105,14 @@ def lstm_anomaly_score(ticker, recent_ticks):
         error = float(((recon - x) ** 2).mean())
     ratio = error / threshold
     return round(min(100.0, 30 * math.log2(1 + max(0, ratio))), 2)
+class LSTMAnomalyDetector:
+    """Identifies abnormal temporal patterns using one LSTM autoencoder per ticker."""
+
+    def train(self, ticker, tick_history):
+        return train_and_save(ticker, tick_history)
+
+    def score(self, ticker, recent_ticks):
+        return lstm_anomaly_score(ticker, recent_ticks)
+
+
+lstm_detector = LSTMAnomalyDetector()

@@ -39,3 +39,14 @@ def predict_label(temporal, sentiment, network, lstm):
     if clf is None:
         return None
     return clf.predict([[temporal, sentiment, network, lstm]])[0]
+class SupervisedClassifier:
+    """Random Forest that predicts the manipulation type from the model scores."""
+
+    def train(self, rows):
+        return train_classifier(rows)
+
+    def predict(self, temporal, sentiment, network, lstm):
+        return predict_label(temporal, sentiment, network, lstm)
+
+
+supervised_classifier = SupervisedClassifier()

@@ -593,6 +593,9 @@ function App() {
     }
   }
 
+    const exportAlertsExcel = () => {
+    window.open(`${API}/api/export/alerts-excel`, '_blank')
+  }
   const handleCsvUpload = async (e) => {
     const file = e.target.files[0]
     if (!file) return
@@ -701,6 +704,7 @@ function App() {
             <button className="inject-btn" onClick={injectScenario}>🎯 INJECT MANIPULATION</button>
             <button className="ff-btn" onClick={fastForward}>⏩ Fast Forward</button>
             <button className="export-btn" onClick={exportAlertsCSV}>⬇️ Export Alerts CSV</button>
+            <button className="export-btn" onClick={exportAlertsExcel}>📊 Export Alerts Excel</button>
             <button className="upload-btn" onClick={() => fileInputRef.current.click()}>
               {csvUploading ? '⏳ Analyzing...' : '📤 Upload Trades CSV'}
             </button>

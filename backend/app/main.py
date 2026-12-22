@@ -174,33 +174,40 @@ async def analyze_csv(file: UploadFile = File(...)):
     flagged_rows = []
     history_by_ticker = {}
 
+    has_trader = "trader_id" in df.columns
     for _, row in df.iterrows():
-        ticker = row["ticker"]
+        ticker = str(row["ticker"])
+        close = float(row["close"])
         tick = {
             "ticker": ticker,
-            "timestamp": pd.to_datetime(row["timestamp"]),
-            "close": float(row["close"]),
+            "timestamp": pd.to_datetime(row["timestamp"]).to_pydatetime(),
+            "open": float(row["open"]) if "open" in df.columns else close,
+            "high": float(row["high"]) if "high" in df.columns else close,
+            "low": float(row["low"]) if "low" in df.columns else close,
+            "close": close,
             "volume": float(row["volume"]),
+            "trades": [{"trader": str(row["trader_id"]), "side": str(row.get("side", "buy")), "qty": float(row["volume"])}] if has_trader else [],
             "meta": {},
         }
         history = history_by_ticker.setdefault(ticker, [])
 
         try:
             result = score_tick(conn, tick, history)
-        except Exception:
+        except Exception as e:
+            print(f"[analyze-csv] row skipped: {e}")
             history.append(tick)
             continue
 
         history.append(tick)
 
-        if result.get("alert_type"):
+        if result.get("alert_type") or result.get("risk") in ("MEDIUM", "HIGH", "CRITICAL"):
             flagged_rows.append({
                 "ticker": ticker,
                 "timestamp": str(row["timestamp"]),
                 "close": tick["close"],
-                "alert_type": result["alert_type"],
-                "composite_score": result.get("composite_score"),
-                "risk_level": result.get("risk_level"),
+                "alert_type": result.get("alert_type") or "Anomaly (Medium risk)",
+                "composite_score": result.get("composite"),
+                "risk_level": result.get("risk"),
             })
 
     return {
@@ -330,6 +337,9 @@ def get_plugins():
         "loaded": detector_plugins.list_plugins(),
         "latest_scores": detector_plugins.get_last_scores(),
     }
+
+
+@app.post("/api/settings/weights")
 def update_weights(req: WeightsUpdate):
     from app.ml import risk_scorer
     if req.weights:
@@ -605,6 +615,29 @@ def export_alerts_csv():
     writer.writerow(["Alert ID","Ticker","Type","Risk","Composite","Temporal","Sentiment","Network","LSTM","Timestamp","Status"])
     writer.writerows(rows)
     return {"csv": output.getvalue()}
+
+
+@app.get("/api/export/alerts-excel")
+def export_alerts_excel():
+    from fastapi.responses import StreamingResponse
+    conn = get_connection()
+    cur = conn.cursor()
+    cur.execute("""SELECT alert_id, ticker, alert_type, risk_level, composite_score,
+                   temporal_score, sentiment_score, network_score, lstm_score,
+                   alert_timestamp, status FROM alerts ORDER BY alert_timestamp DESC""")
+    rows = cur.fetchall()
+    df = pd.DataFrame(rows, columns=["Alert ID", "Ticker", "Type", "Risk", "Composite", "Temporal",
+                                     "Sentiment", "Network", "LSTM", "Timestamp", "Status"])
+    df["Timestamp"] = df["Timestamp"].astype(str)
+    buf = io.BytesIO()
+    with pd.ExcelWriter(buf, engine="openpyxl") as writer:
+        df.to_excel(writer, index=False, sheet_name="Alerts")
+    buf.seek(0)
+    return StreamingResponse(
+        buf,
+        media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        headers={"Content-Disposition": "attachment; filename=alerts_export.xlsx"},
+    )
 
 
 # ---- Email sending (Gmail SMTP) ----

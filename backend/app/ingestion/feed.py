@@ -129,3 +129,5 @@ class MarketFeed:
         return out
 
 market_feed = MarketFeed()
+# Name used in the component design / class diagram
+MarketDataFeed = MarketFeed
